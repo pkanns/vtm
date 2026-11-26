@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Kovai Checklist · Mulai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vtm_2.css">
+  <script src="assets/vtm.js"></script>
+  <script src="assets/vtm_auth_guard.js"></script>
+  <style>
+    /* Page-local styles only. Palette, fonts, header, punch strip and
+       punch-card shells come from assets/vtm_2.css. Everything here is
+       prefixed kv- so nothing can collide with the shared stylesheet.
+       Owner colours follow the app's role colours: Lead red, Doer green. */
+
+    .kv-wrap { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+    .kv-back { display: inline-block; margin-bottom: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--stone); text-decoration: none; }
+    .kv-back:hover { color: var(--black); }
+    .kv-title { font-family: var(--font-display); font-size: 2.3rem; letter-spacing: .02em; line-height: 1.05; color: var(--black); }
+    .kv-sub { font-family: var(--font-mono); font-size: 11px; color: var(--stone); letter-spacing: .04em; margin: 6px 0 22px; max-width: 70ch; line-height: 1.7; }
+
+    .kv-msg { background: var(--white); border: 2px solid var(--black); border-left: 5px solid var(--red); padding: 18px 22px; margin: 0 0 20px; font-size: 13.5px; display: none; }
+    .kv-msg.show { display: block; }
+
+    /* progress row */
+    .kv-top { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--black); background: var(--white); margin-bottom: 16px; }
+    .kv-pc { padding: 14px 18px; border-right: 1px solid var(--light); }
+    .kv-pc:last-child { border-right: none; }
+    .kv-pc .l { font: 400 9px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--stone); }
+    .kv-pc .n { font: 400 1.5rem var(--font-display); letter-spacing: .04em; color: var(--black); }
+    .kv-bar { height: 8px; background: var(--light); border: 1px solid var(--hole); margin-top: 6px; }
+    .kv-bar i { display: block; height: 100%; width: 0; transition: width .5s; }
+    .kv-pc.K .kv-bar i { background: var(--red); }
+    .kv-pc.S .kv-bar i { background: var(--green); }
+    .kv-pc.B .kv-bar i { background: var(--charcoal); }
+
+    .kv-next { background: var(--black); color: var(--white); border-top: 4px solid var(--red); padding: 14px 20px; margin-bottom: 12px; }
+    .kv-next small { display: block; font: 400 9px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(240,234,216,.45); }
+    .kv-next b { font-family: var(--font-body); font-size: 14px; }
+    .kv-opt { display: flex; gap: 8px; align-items: center; font: 400 11px var(--font-mono); color: var(--stone); margin-bottom: 8px; cursor: pointer; }
+    .kv-opt input { accent-color: var(--red); }
+    .kv-feed { font: 400 10.5px var(--font-mono); color: var(--stone); min-height: 1.4em; margin-bottom: 22px; }
+
+    /* module card */
+    .kv-mod { margin-bottom: 24px; }
+    .kv-mod .entry-card-header { flex-wrap: nowrap; }
+    .kv-mh { display: flex; align-items: center; gap: 12px; }
+    .kv-mh svg { width: 30px; height: 30px; color: var(--white); flex: none; }
+    .kv-cnt { font-family: var(--font-mono); font-size: 11px; color: rgba(240,234,216,.6); }
+    .kv-body { padding: 18px 24px 22px; }
+    .kv-why p { margin: 0 0 6px; font-size: 13.5px; }
+    .kv-why em { font-style: normal; font: 700 10px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-right: 6px; }
+    .kv-det { background: var(--light); border: 1px dashed var(--hole); padding: 6px 12px; margin: 10px 0; font-size: 13px; }
+    .kv-det summary { cursor: pointer; font: 500 10.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--charcoal); }
+    .kv-det p { margin: 8px 0 4px; }
+    .kv-undo { font-size: 12px; color: var(--stone); border-left: 3px solid var(--green); padding: 2px 10px; margin-top: 12px; }
+
+    ul.kv-steps { list-style: none; border-top: 2px solid var(--black); margin-top: 12px; }
+    li.kv-st { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 11px 6px 11px 10px; border-bottom: 1px solid var(--light); border-left: 4px solid transparent; align-items: start; }
+    li.kv-st input { width: 17px; height: 17px; margin-top: 3px; accent-color: var(--green); cursor: pointer; }
+    li.kv-st input:disabled { cursor: not-allowed; opacity: .5; }
+    li.kv-st .t { font-size: 13.5px; font-weight: 700; }
+    li.kv-st .m { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 400 10px var(--font-mono); color: var(--stone); }
+    li.kv-st.done .t { color: var(--stone); text-decoration: line-through; font-weight: 400; }
+    li.kv-st.blocked { opacity: .55; }
+    li.kv-st.me { background: #fdf5e0; box-shadow: inset 0 0 0 2px var(--red); }
+    li.kv-st.X { border-left-color: var(--red); }
+    li.kv-st.G { border-left-color: var(--charcoal); background: var(--light); }
+    .kv-ch { font: 600 9px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; padding: 2px 8px; color: var(--white); }
+    .kv-ch.K { background: var(--red); } .kv-ch.S { background: var(--green); } .kv-ch.B { background: var(--charcoal); }
+    .kv-tg { border: 1px solid currentColor; padding: 0 7px; text-transform: uppercase; letter-spacing: .06em; font-size: 9px; }
+    .kv-tg.R { color: var(--green); } .kv-tg.P { color: #2a5a8a; } .kv-tg.W { color: var(--stone); } .kv-tg.X { color: var(--red); } .kv-tg.G { color: #8a6200; }
+    .kv-wait { color: var(--red); font-weight: 700; }
+
+    @media (max-width: 640px) {
+      .kv-top { grid-template-columns: 1fr; }
+      .kv-pc { border-right: none; border-bottom: 1px solid var(--light); }
+      .kv-body { padding: 16px 14px 20px; }
+    }
+  </style>
+</head>
+<body data-page="gigs">
+
+<div id="vtmHeader"></div>
+<div class="punch-strip" id="topPunchStrip"></div>
+
+<main class="kv-wrap">
+  <a href="gig_index.html" class="kv-back" id="kvBack">&larr; Back to Gigs</a>
+  <h1 class="kv-title">kovai and cbe: the setup journey</h1>
+  <div class="kv-sub" id="kvGigLine">Loading&hellip;</div>
+
+  <div class="kv-msg" id="msg" role="alert"></div>
+
+  <div id="app" hidden>
+    <div class="kv-top" id="top"></div>
+    <div class="kv-next" id="next"></div>
+    <label class="kv-opt"><input type="checkbox" id="ovr"> Allow ticking out of order</label>
+    <div class="kv-feed" id="feed"></div>
+    <div id="mods"></div>
+  </div>
+</main>
+
+<script type="module">
+import { db }                from './assets/vtm_db.js'
+import { fetchUsersByIds }   from './assets/vtm_api.js'
+
+// ── CONFIG ────────────────────────────────────────────────────────────────
+const GIG_CODE = 'AALAMARAM_TECH_O_004'
+const TABLE    = 'kovai_progress'
+
+// ── SESSION: the shared authguard (redirects to login.html if no session) ─
+const session = await vtmAuthGuard()
+if (!session) throw new Error('No session')
+
+// sessionStorage is populated now, so the shared header can safely render
+// (same hand-off dashboard.js uses).
+const hs = document.createElement('script')
+hs.src = 'assets/vtm_header.js'
+document.body.appendChild(hs)
+
+// ── PUNCH STRIP (decorative, same as the other pages) ─────────────────────
+;(function () {
+  const strip = document.getElementById('topPunchStrip')
+  const pattern = [1,0,0,1,0,1,1,0,1,0,0,1,1,0,0,1,0,1,0,1,1,0,2,0,1,0,0,1,0,1]
+  for (let s = 0; s < 2; s++) {
+    const div = document.createElement('div')
+    div.className = 'punch-holes' + (s === 1 ? ' punch-holes-2' : '')
+    for (let r = 0; r < 6; r++) pattern.forEach(p => {
+      const h = document.createElement('div')
+      h.className = 'hole' + (p === 1 ? ' punched' : p === 2 ? ' punched red' : '')
+      div.appendChild(h)
+    })
+    strip.appendChild(div)
+  }
+})()
+
+// ── CONTENT ───────────────────────────────────────────────────────────────
+// K = the gig's Lead, S = the gig's Doer, B = both. Names are filled in
+// from the gig's real Lead and Doer below.
+const NAME = { K: 'Lead', S: 'Doer', B: 'Both' }
+const TAG  = { R:'Read alone', P:'Needs partner', W:'Waiting', X:'Point of no return', G:'Go / no-go gate' }
+const ICON = {
+ prep:'<path d="M8 6h24v20H8zM4 30h32M16 26v4M24 26v4" />',
+ vps:'<path d="M10 28a7 7 0 010-14 9 9 0 0117-2 7 7 0 013 16z"/>',
+ install:'<path d="M6 8h28v18H6zM2 30h36M14 17l4 4 8-8"/>',
+ bridge:'<path d="M4 26c0-10 8-14 16-14s16 4 16 14M4 26v6M36 26v6M12 22v10M20 20v12M28 22v10M4 30h32"/>',
+ join:'<circle cx="20" cy="9" r="4"/><circle cx="8" cy="30" r="4"/><circle cx="32" cy="30" r="4"/><path d="M18 13l-8 13M22 13l8 13M12 30h16"/>',
+ lock:'<rect x="8" y="17" width="24" height="16" rx="3"/><path d="M13 17v-4a7 7 0 0114 0v4M20 24v4"/>'}
+/* purpose, benefit, why-this-choice, way back */
+const MODS=[
+{id:'prep',t:'Prepare',p:'Find the quiet failures (a bad download, a missing key, a dead USB stick) while nothing can be damaged.',b:'The call has no waiting. A bad ISO found at home costs ten minutes; found mid-install it costs the evening.',w:'Server edition keeps the 8 GB of RAM for virtual machines instead of a desktop. A SHA-256 checksum proves the file is intact. ed25519 keys replace passwords a bot could guess. WireGuard is open source and built into Linux.',u:'Nothing changes on any machine, so there is nothing to undo.'},
+{id:'vps',t:'Hub first: build and test the VPS',p:'Prove the remote path works before the laptop is touched.',b:'If it fails, you lose only the VPS fee. Windows is still intact.',w:'The home line accepts no incoming connections, so every device dials out to a public meeting point. WireGuard identifies peers by key, so the hub relays encrypted traffic and holds no data. The panel firewall, ufw, key-only SSH and fail2ban protect the one machine the whole internet can see.',u:'Delete the VPS in the Infomaniak Manager and deactivate the tunnel on both PCs. Nothing else was touched.'},
+{id:'install',t:'Install kovai',p:'Turn the ThinkPad into the server.',b:'A clean, updatable base for the tunnel and the virtual machine.',w:'LVM lets storage grow later. Encryption stays off so the server restarts alone after a power cut. AHCI lets Linux see the disk. UEFI-only with Secure Boot on keeps the boot chain trusted.',u:'Before the erase: restore the BIOS values from your photos. After it: reinstall Windows from Microsoft media and restore the backup.'},
+{id:'bridge',t:'Network bridge br0',p:'Give virtual machines their own address on the home network.',b:'No router changes and no port forwarding.',w:'A bridge makes each VM a normal device on your LAN. netplan try waits for your confirmation and rolls the change back by itself after 120 seconds.',u:'Automatic: if the network breaks, do nothing and wait 120 seconds.'},
+{id:'join',t:'kovai and both admins join',p:'Connect kovai, Sachin and Kannan through the hub, each with a personal login.',b:'Both reach kovai from anywhere with their own key. Either can be removed on its own.',w:'No shared account and no root over SSH. Each person verifies kovai\'s host fingerprint on first login, so even a hacked hub cannot impersonate it.',u:'On kovai: sudo systemctl disable --now wg-quick@wg0. On the hub: delete the peer block.'},
+{id:'lock',t:'Lock it down',p:'Make the tunnel the only door.',b:'Bots and other devices on your home network cannot reach SSH.',w:'ufw allows SSH only on the tunnel interface. Key-only SSH ends password guessing. Automatic security updates patch kovai without anyone remembering.',u:'At the laptop keyboard: sudo rm /etc/ssh/sshd_config.d/00-hardening.conf, then sudo systemctl restart ssh.'}]
+/* id, module, owner, tag, title, needs, reference in the v7 PDF */
+const S=[
+['p1','prep','K','R','Check the laptop battery: not swollen, not hot at idle',[],'Phase 0 · 1'],
+['p2','prep','K','R','Back up all Windows data and open files from the copy',[],'Phase 0 · 2'],
+['p3','prep','K','R','Download the server ISO and verify its SHA-256 checksum',[],'Phase 0 · 5-6'],
+['p4','prep','K','R','Make the USB stick with Rufus (GPT, UEFI)',['p3'],'Phase 0 · 7'],
+['p5','prep','K','R','Create your SSH key and install WireGuard (no tunnel yet)',[],'Phase 0 · 9, 11'],
+['p6','prep','S','R','Create your SSH key and install WireGuard (no tunnel yet)',[],'Phase 0 · 8, 10'],
+['p7','prep','B','P','Test Teams: sound, light, phone camera on the laptop',[],'Phase 0 · 12'],
+['v1','vps','K','R','Order VPS Lite in your own Infomaniak account, with your public key',['p5'],'Phase 4 · 1-3'],
+['v2','vps','K','R','Open the panel firewall (TCP 22, UDP 51820, ICMP); send the addresses to Sachin',['v1'],'Phase 4 · 4-5'],
+['v3','vps','K','P','First login as ubuntu while Sachin watches the screen',['v2'],'Phase 4 · 6'],
+['v4','vps','K','W','Update the VPS and install wireguard, ufw, fail2ban',['v3'],'Phase 4 · 10'],
+['v5','vps','K','P','ufw rules, IPv6 check, forwarding and the SSH-only route rules',['v4'],'Phase 4 · 11-15'],
+['v6','vps','K','P','Make the hub keys; send the hub public key (44 characters) to Sachin',['v5'],'Phase 4 · 16-17'],
+['v7','vps','K','P','Turn on fail2ban and key-only SSH; test in a second window first',['v6'],'Phase 4 · 18-20'],
+['t1','vps','K','P','Make your tunnel in the WireGuard app; send its public key (44 characters)',['p5'],'Phase 5 · 5'],
+['t2','vps','S','P','Make your tunnel in the WireGuard app; send its public key (44 characters)',['p6'],'Phase 5 · 4'],
+['t3','vps','K','P','Write the hub config with the two PC peers only; kovai joins later',['v6','t1','t2'],'Phase 5 · 6-7'],
+['t4','vps','B','P','Both PCs activate the tunnel and ping 10.77.0.1',['t3'],'Phase 5 · 10-12'],
+['g1','vps','B','G','Gate 1: both PCs reach the hub. Safe to erase Windows',['t4','v7','p2'],''],
+['i1','install','K','R','Photograph every BIOS page before changing anything',['g1'],'Phase 1 · 3'],
+['i2','install','K','P','Set virtualization on, AHCI, UEFI only, Secure Boot on; boot from USB',['i1','p4'],'Phase 1 · 4-10'],
+['i3','install','B','X','Point of no return: Sachin asks "was the backup checked?" before the disk is erased',['i2'],'Phase 2 · 4-5'],
+['i4','install','K','W','Run the installer (10 to 20 min): user kannan, tick OpenSSH',['i3'],'Phase 2 · 6-8'],
+['i5','install','K','P','Log in at the laptop; confirm the address and the ping',['i4'],'Phase 2 · 9'],
+['b1','bridge','K','P','Write the netplan file and run netplan try',['i5'],'Phase 3 · 1-5'],
+['b2','bridge','K','P','Confirm br0 holds the address; write it down',['b1'],'Phase 3 · 6'],
+['j1','join','K','P','From your PC, ssh into kovai at its br0 address',['b2'],'Phase 5 · 1-2'],
+['j2','join','K','P','Install wireguard on kovai, make its keys, send the public key',['j1'],'Phase 5 · 3'],
+['j3','join','K','P','On the hub, add kovai as the third peer (10.77.0.2/32)',['j2','t3'],'Phase 5 · 7'],
+['j4','join','K','P','Write kovai\'s config with the hub key and endpoint; check the handshake',['j3'],'Phase 5 · 8-9'],
+['j5','join','K','P','Create Sachin\'s account on kovai; read the host fingerprint aloud',['j4'],'Phase 5 · 14-15'],
+['j6','join','S','P','Shortcut, first login (check the fingerprint), install your key, key-only test',['j5','t4'],'Phase 5 · 16-19'],
+['j7','join','K','P','Same for Kannan: shortcut, key install, key-only test',['j4','t4'],'Phase 5 · 20'],
+['g2','join','B','G','Gate 2: both logged in at the same time (run who)',['j6','j7'],'Phase 5 · 21'],
+['l1','lock','S','W','Update and reboot kovai; WireGuard must come back by itself',['g2'],'Phase 6 · 1'],
+['l2','lock','S','X','Door closing: ufw allows SSH only on wg0. Test in a second window',['l1'],'Phase 6 · 4'],
+['l3','lock','S','R','Turn on automatic security updates',['l1'],'Phase 6 · 5'],
+['g3','lock','B','G','Gate 3: both have proven key-only login',['l2','l3'],'Phase 6 · 9'],
+['l5','lock','S','X','Switch off password login on kovai; keep your window open',['g3'],'Phase 6 · 10'],
+['l6','lock','B','P','Test: key login works, password login fails with Permission denied (publickey)',['l5'],'Phase 6 · 11']]
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+const $  = id => document.getElementById(id)
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
+const byId = Object.fromEntries(S.map(s => [s[0], s]))
+const state = new Map()
+let me = null
+const isDone = id => !!(state.get(id) || {}).done
+const unmet  = s => s[5].filter(d => !isDone(d))
+const hm     = d => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+const first  = n => (n || '').trim().split(/\s+/)[0]
+
+function showMsg(t) { const m = $('msg'); m.textContent = t; m.classList.add('show') }
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render() {
+  const ovr  = $('ovr').checked
+  const mine = S.find(s => !isDone(s[0]) && !unmet(s).length && (s[2] === me || s[2] === 'B'))
+
+  $('top').replaceChildren(...['K', 'S', 'B'].map(o => {
+    const all = S.filter(s => s[2] === o), d = all.filter(s => isDone(s[0])).length
+    const c = el('div', 'kv-pc ' + o)
+    c.append(el('div', 'l', o === 'B' ? 'Together' : NAME[o]), el('div', 'n', d + ' / ' + all.length))
+    const b = el('div', 'kv-bar'), i = el('i'); i.style.width = (all.length ? 100 * d / all.length : 0) + '%'
+    b.append(i); c.append(b); return c
+  }))
+
+  const n = $('next'); n.replaceChildren()
+  if (mine) { n.append(el('small', null, 'Your next step'), el('b', null, mine[4])) }
+  else {
+    const w = S.find(s => !isDone(s[0]) && unmet(s).length)
+    n.append(el('small', null, 'Nothing for you right now'), el('b', null, w ? 'Waiting for ' + NAME[byId[unmet(w)[0]][2]] : 'Everything is done'))
+  }
+
+  const rec = [...state.values()].filter(r => r.done && r.done_at).sort((a, b) => b.done_at < a.done_at ? -1 : 1).slice(0, 3)
+  $('feed').textContent = rec.map(r => (NAME[r.done_by] || '?') + ' finished "' + byId[r.step_id][4].slice(0, 48) + '" at ' + hm(r.done_at)).join('   |   ')
+
+  const root = $('mods'); root.replaceChildren()
+  MODS.forEach(m => {
+    const steps = S.filter(s => s[1] === m.id), d = steps.filter(s => isDone(s[0])).length
+    const card = el('div', 'punch-card kv-mod')
+
+    const hd = el('div', 'entry-card-header')
+    const mh = el('div', 'kv-mh')
+    mh.innerHTML = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[m.id] + '</svg>'
+    const f = el('div', 'pc-field'); f.append(el('div', 'pc-label', 'Module'), el('div', 'pc-val typed', m.t))
+    mh.append(f)
+    hd.append(mh, el('div', 'kv-cnt', d + ' / ' + steps.length + ' done'))
+    card.append(hd)
+
+    const body = el('div', 'kv-body')
+    const w = el('div', 'kv-why')
+    ;[['Purpose', m.p], ['Benefit', m.b]].forEach(([k, v]) => { const p = el('p'); p.append(el('em', null, k), document.createTextNode(v)); w.append(p) })
+    body.append(w)
+    const dt = el('details', 'kv-det'); dt.append(el('summary', null, 'Why this technology'), el('p', null, m.w)); body.append(dt)
+
+    const ul = el('ul', 'kv-steps')
+    steps.forEach(s => {
+      const bl = unmet(s), blocked = bl.length && !ovr
+      const li = el('li', 'kv-st ' + s[3] + (isDone(s[0]) ? ' done' : '') + (blocked ? ' blocked' : '') + (mine === s ? ' me' : '') + (s[3] === 'X' ? ' X' : '') + (s[3] === 'G' ? ' G' : ''))
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = isDone(s[0])
+      cb.disabled = !me || (blocked && !cb.checked) || (s[2] !== 'B' && s[2] !== me && !ovr)
+      cb.setAttribute('aria-label', s[4]); cb.onchange = () => toggle(s[0], cb.checked)
+      li.append(cb, el('div', 't', s[4]))
+      const mt = el('div', 'm')
+      mt.append(el('span', 'kv-ch ' + s[2], NAME[s[2]]), el('span', 'kv-tg ' + s[3], TAG[s[3]]))
+      if (s[6]) mt.append(el('span', null, 'v7 PDF, ' + s[6]))
+      if (bl.length && !isDone(s[0])) mt.append(el('span', 'kv-wait', 'Waiting for ' + NAME[byId[bl[0]][2]] + ': ' + byId[bl[0]][4].slice(0, 40)))
+      li.append(mt); ul.append(li)
+    })
+    body.append(ul, el('div', 'kv-undo', 'Way back: ' + m.u))
+    card.append(body)
+    root.append(card)
+  })
+}
+
+// ── DATA ──────────────────────────────────────────────────────────────────
+async function toggle(id, done) {
+  const r = { step_id: id, done, done_by: done ? me : null, done_at: done ? new Date().toISOString() : null }
+  state.set(id, r); render()
+  const { error } = await db.from(TABLE).upsert(r)
+  if (error) { showToast('Not saved: ' + error.message, 'err'); load() }
+}
+
+async function load() {
+  const { data, error } = await db.from(TABLE).select('*')
+  if (error) { showMsg('Could not load progress: ' + error.message); return }
+  state.clear(); data.forEach(r => state.set(r.step_id, r)); render()
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+async function main() {
+  // 1) The gig itself: its real Lead and Doer decide who is who.
+  const { data: gig, error: gErr } = await db
+    .from('gigs').select('gig_id, gig_code, title, pacer_id, rover_id')
+    .eq('gig_code', GIG_CODE).maybeSingle()
+
+  if (gErr || !gig) {
+    $('kvGigLine').textContent = GIG_CODE
+    showMsg('Could not find gig ' + GIG_CODE + (gErr ? ' (' + gErr.message + ')' : '') + '.')
+    return
+  }
+
+  $('kvGigLine').textContent = gig.gig_code + ' · ' + gig.title
+  $('kvBack').href = 'create_gig.html?gig_id=' + gig.gig_id
+  $('kvBack').textContent = '\u2190 Back to gig'
+
+  const { data: users } = await fetchUsersByIds(db, [gig.pacer_id, gig.rover_id])
+  const nameById = {}; (users || []).forEach(u => { nameById[u.user_id] = u.name })
+  if (nameById[gig.pacer_id]) NAME.K = first(nameById[gig.pacer_id])
+  if (nameById[gig.rover_id]) NAME.S = first(nameById[gig.rover_id])
+
+  // 2) Who am I on this gig? The database decides (kovai_my_part() in
+  //    kovai_checklist.sql): 'K' for the gig's Lead, 'S' for its Doer,
+  //    null for everyone else.
+  const { data: part, error: rErr } = await db.rpc('kovai_my_part')
+  if (rErr) { showMsg('Access check failed: ' + rErr.message + '. Has kovai_checklist.sql been run?'); return }
+  me = part || null
+
+  if (!me) {
+    showMsg('This checklist is only for the Lead and the Doer of ' + GIG_CODE + '.')
+    return
+  }
+
+  $('app').hidden = false
+  $('ovr').onchange = render
+  await load()
+
+  db.channel('kovai')
+    .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, p => {
+      if (p.new && p.new.step_id) { state.set(p.new.step_id, p.new); render() }
+    })
+    .subscribe()
+  setInterval(load, 20000)   // fallback if realtime drops
+}
+
+main()
+</script>
+</body>
+</html>

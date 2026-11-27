@@ -41,6 +41,7 @@
  *   live in gig_tasks.js.
  */
 
+import { initTaskUpload } from './task_upload.js'
 import { db }                          from './vtm_db.js'
 import { fetchProjects,
          fetchCategoriesByProject,
@@ -364,6 +365,11 @@ async function loadGigForEdit(gigId) {
   // Tasks need a real gig_id to attach to — only ever shown in edit mode
   document.getElementById('tasksCard').style.display = 'block'
   await loadGigTasks(gigId, data.pacer_id, data.rover_id)
+if (role !== 'rover') initTaskUpload({
+  db, box: document.getElementById('taskUploadBox'), userId: myUserId,
+  getGig: () => currentGigCtx, getTasks: () => currentGigTasks,
+  onDone: () => loadGigTasks(gigId, data.pacer_id, data.rover_id)
+})
 }
 
 // ── TASKS ─────────────────────────────────────────────────────────────────

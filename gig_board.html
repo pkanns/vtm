@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Board — Mulai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vtm_2.css">
+  <script src="assets/vtm.js"></script>
+  <script src="assets/vtm_auth_guard.js"></script>
+  <style>
+    .gb-wrap { max-width: 1480px; margin: 0 auto; padding: 24px 24px 80px; }
+
+    /* gig header — shared punch-card shell */
+    .gb-head { margin-bottom: 14px; }
+    .gb-head .pc-val { white-space: normal; }
+    .gb-total { padding: 12px 20px 14px; background: var(--white); border-top: 1px solid var(--hole); display: flex; align-items: center; gap: 16px; }
+    .gb-total-bar { flex: 1; height: 10px; background: var(--light); border: 1px solid var(--hole); }
+    .gb-total-bar i { display: block; height: 100%; background: var(--green); transition: width .4s; }
+    .gb-total-n { font: 500 12px var(--font-mono); color: var(--charcoal); white-space: nowrap; }
+
+    /* toolbar */
+    .gb-tools { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; font-size: 12.5px; }
+    .gb-back { font: 500 11px var(--font-mono); color: var(--stone); text-decoration: none; }
+    .gb-back:hover { color: var(--black); }
+    .gb-check { padding: 3px 12px; font: 500 11px var(--font-mono); border: 1px solid currentColor; }
+    .gb-check.ok { color: var(--green); background: #e8f5ee; }
+    .gb-check.gap { color: #8a6200; background: #fdf5e0; }
+    .gb-opt { display: flex; align-items: center; gap: 7px; color: var(--stone); cursor: pointer; margin-left: auto; font: 400 11px var(--font-mono); }
+    .gb-opt input { accent-color: var(--red); }
+
+    .gb-msg { background: var(--white); border: 2px solid var(--black); border-left: 5px solid var(--red); padding: 18px 22px; font-size: 14px; }
+    .gb-msg a { color: var(--red); }
+
+    /* columns */
+    .gb-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 12px; align-items: start; }
+    .gb-col { background: var(--light); border: 2px solid var(--black); min-width: 0; }
+    .gb-col-head { background: var(--black); color: var(--white); padding: 10px 14px 0; }
+    .gb-col-top { display: flex; align-items: baseline; justify-content: space-between; }
+    .gb-col-name { font: 400 1.35rem var(--font-display); letter-spacing: .06em; }
+    .gb-col-n { font: 400 11px var(--font-mono); color: rgba(240,234,216,.6); }
+    .gb-col-bar { height: 4px; margin: 9px -14px 0; background: rgba(240,234,216,.15); }
+    .gb-col-bar i { display: block; height: 100%; background: var(--green); transition: width .4s; }
+    .gb-col-body { padding: 10px; display: grid; gap: 9px; }
+    .gb-empty { font-size: 12px; color: var(--stone); font-style: italic; padding: 8px 4px; }
+
+    /* cards: the top edge tells the state */
+    .gb-card { background: var(--white); border: 1px solid var(--hole); border-top: 4px solid var(--black); padding: 10px 12px 9px; }
+    .gb-card.done { border-top-color: var(--green); }
+    .gb-card.done .gb-title { color: var(--stone); text-decoration: line-through; }
+    .gb-card.blocked { border-top-color: var(--hole); background: transparent; }
+    .gb-card.blocked .gb-title { color: var(--stone); }
+    .gb-row { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; }
+    .gb-tick { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin-top: 2px; border: 1.5px solid var(--charcoal); background: var(--light); cursor: pointer; position: relative; }
+    .gb-tick:checked { background: var(--green); border-color: var(--green); }
+    .gb-tick:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 4px; height: 9px; border: solid var(--white); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .gb-tick:disabled { cursor: not-allowed; opacity: .45; }
+    .gb-tick:focus-visible, .gb-card button:focus-visible, .gb-col select:focus-visible, .gb-col input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+    .gb-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+    .gb-num { font: 700 10px var(--font-mono); color: var(--stone); margin-right: 6px; }
+    .gb-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 0 30px; font: 400 10.5px var(--font-mono); color: var(--stone); }
+    .gb-wait { color: var(--red); font-weight: 700; }
+    .gb-unlock { color: var(--charcoal); }
+    .gb-own { color: var(--white); padding: 1px 8px; font: 600 9.5px var(--font-mono); letter-spacing: .04em; }
+    .gb-own.lead { background: var(--red); }
+    .gb-own.doer { background: var(--green); }
+    .gb-own.both { background: linear-gradient(90deg, var(--red) 50%, var(--green) 50%); text-shadow: 0 0 2px rgba(0,0,0,.35); }
+    .gb-edit-btn { margin-left: auto; background: none; border: 1px solid var(--hole); color: var(--stone); font: 500 10px var(--font-mono); padding: 1px 9px; cursor: pointer; }
+    .gb-edit-btn:hover, .gb-edit-btn.on { border-color: var(--charcoal); color: var(--black); }
+
+    /* edit panel under a card */
+    .gb-panel { margin: 10px 0 0; padding: 10px 12px; background: var(--light); border-left: 3px solid var(--red); display: grid; gap: 10px; font-size: 12px; }
+    .gb-panel label { display: block; font: 500 9px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--stone); margin-bottom: 4px; }
+    .gb-panel select, .gb-add input, .gb-add select { width: 100%; padding: 6px 8px; background: var(--white); border: none; border-bottom: 1px solid var(--hole); font: 400 12.5px var(--font-body); color: var(--black); }
+    .gb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .gb-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .gb-chip { background: var(--white); border: 1px solid var(--hole); padding: 1px 4px 1px 8px; font-size: 11.5px; display: inline-flex; gap: 4px; align-items: center; }
+    .gb-chip button { background: none; border: none; color: var(--stone); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 3px; }
+    .gb-chip button:hover { color: var(--red); }
+    .gb-del { background: none; border: 1px solid var(--hole); color: var(--stone); font: 500 10px var(--font-mono); padding: 3px 10px; cursor: pointer; justify-self: start; }
+    .gb-del:hover { border-color: var(--red); color: var(--red); }
+
+    /* add task */
+    .gb-add { padding: 0 10px 10px; display: grid; grid-template-columns: 1fr 84px; gap: 6px; }
+    .gb-add input { grid-column: 1 / -1; }
+    .gb-add button { background: var(--black); color: var(--white); border: none; font: 500 11px var(--font-mono); cursor: pointer; }
+    .gb-add button:hover { background: var(--red); }
+
+    @media (max-width: 700px) { .gb-wrap { padding: 16px 12px 70px; } .gb-cols { grid-auto-columns: 86%; scroll-snap-type: x mandatory; } .gb-col { scroll-snap-align: start; } }
+    @media (prefers-reduced-motion: reduce) { .gb-total-bar i, .gb-col-bar i { transition: none; } }
+  </style>
+</head>
+<body data-page="gigs">
+
+<div id="vtmHeader"></div>
+<script src="assets/vtm_header.js"></script>
+<div class="punch-strip" id="topPunchStrip"></div>
+
+<main class="gb-wrap">
+  <div id="gbTop"></div>
+  <div id="board"><div class="gb-msg">Loading&hellip;</div></div>
+</main>
+
+<script type="module" src="assets/gig_board.js"></script>
+</body>
+</html>

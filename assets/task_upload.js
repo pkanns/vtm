@@ -186,99 +186,113 @@ function downloadTemplate() {
 }
 
 // ── UI ────────────────────────────────────────────────────────────────────
-// opts: { db, box, userId, getGig, getTasks, onDone }
+// A tidy pop-up, opened from the board's "Upload tasks" button.
+// initTaskUpload({ db, userId, getGig, getTasks, onDone }) → { open }
 
-export function initTaskUpload({ db, box, userId, getGig, getTasks, onDone }) {
-  if (!box) return
-
+export function initTaskUpload({ db, userId, getGig, getTasks, onDone }) {
   if (!document.getElementById('tu-style')) {
     const st = document.createElement('style'); st.id = 'tu-style'
     st.textContent = `
-      .tu-wrap { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--light); }
-      .tu-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--stone); margin-bottom: 4px; }
-      .tu-help { font-size: 12px; color: var(--stone); margin-bottom: 10px; }
-      .tu-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-      .tu-controls input[type=file] { font-size: 12px; }
-      .tu-sum { margin: 14px 0 8px; font-family: var(--font-mono); font-size: 11px; }
-      .tu-sum.bad { color: var(--red); }
-      .tu-sum.ok  { color: var(--green); }
-      .tu-scroll { max-height: 340px; overflow: auto; border: 1px solid var(--hole); }
+      .tu-open { background: var(--white); border: 1px solid var(--charcoal); color: var(--charcoal); padding: 5px 14px; font: 500 11px var(--font-mono); letter-spacing: .06em; cursor: pointer; }
+      .tu-open:hover { background: var(--charcoal); color: var(--white); }
+      .tu-overlay { display: none; position: fixed; inset: 0; background: rgba(26,20,16,.55); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+      .tu-overlay.open { display: flex; }
+      .tu-modal { background: var(--white); border: 2px solid var(--black); width: 100%; max-width: 780px; max-height: 90vh; display: flex; flex-direction: column; }
+      .tu-mhead { background: var(--black); color: var(--white); padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; }
+      .tu-mhead b { font: 400 1.4rem var(--font-display); letter-spacing: .05em; font-weight: 400; }
+      .tu-x { background: none; border: none; color: rgba(240,234,216,.7); font-size: 22px; cursor: pointer; line-height: 1; }
+      .tu-x:hover { color: var(--white); }
+      .tu-mbody { padding: 18px 22px; overflow: auto; }
+      .tu-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .tu-step { border: 1px solid var(--hole); padding: 12px 14px; background: var(--light); }
+      .tu-step .n { font: 700 10px var(--font-mono); color: var(--red); letter-spacing: .1em; }
+      .tu-step p { font-size: 12.5px; margin: 4px 0 10px; color: var(--charcoal); }
+      .tu-btn { background: var(--white); border: 1px solid var(--charcoal); color: var(--charcoal); padding: 6px 14px; font: 500 11px var(--font-mono); cursor: pointer; }
+      .tu-btn:hover { background: var(--charcoal); color: var(--white); }
+      .tu-step input[type=file] { font-size: 12px; max-width: 100%; }
+      .tu-cols { margin: 12px 0 0; font: 400 10.5px var(--font-mono); color: var(--stone); line-height: 1.7; }
+      .tu-sum { margin: 16px 0 8px; font: 500 12px var(--font-mono); }
+      .tu-sum.bad { color: var(--red); } .tu-sum.ok { color: var(--green); }
+      .tu-scroll { max-height: 300px; overflow: auto; border: 1px solid var(--hole); }
       table.tu-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-      .tu-tbl th { background: var(--black); color: var(--white); font: 500 9px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; padding: 7px 8px; text-align: left; position: sticky; top: 0; }
-      .tu-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--light); vertical-align: top; }
-      .tu-tbl tr.err td { background: #fceee8; }
-      .tu-tbl tr.skip td { color: var(--stone); }
-      .tu-msg { font: 400 10.5px var(--font-mono); }
-      .tu-msg.e { color: var(--red); font-weight: 700; }
-      .tu-go { margin-top: 12px; }
+      .tu-tbl th { background: var(--charcoal); color: var(--white); font: 500 9px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; padding: 7px 9px; text-align: left; position: sticky; top: 0; }
+      .tu-tbl td { padding: 6px 9px; border-bottom: 1px solid var(--light); vertical-align: top; }
+      .tu-tbl tr.err td { background: #fceee8; } .tu-tbl tr.skip td { color: var(--stone); }
+      .tu-msg { font: 400 10.5px var(--font-mono); } .tu-msg.e { color: var(--red); font-weight: 700; }
+      .tu-foot { padding: 12px 22px; border-top: 1px solid var(--light); display: flex; justify-content: flex-end; gap: 10px; }
+      .tu-go { background: var(--red); color: var(--white); border: none; padding: 9px 22px; font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+      .tu-go:hover:not(:disabled) { background: var(--red-dark); } .tu-go:disabled { opacity: .45; cursor: not-allowed; }
+      @media (max-width: 640px) { .tu-steps { grid-template-columns: 1fr; } }
     `
     document.head.appendChild(st)
   }
 
-  box.innerHTML = `
-    <div class="tu-wrap">
-      <div class="tu-title">Upload tasks (CSV)</div>
-      <div class="tu-help">One row per task: ref, package, owner, task, after. Owner is Lead, Doer or Both (blank = Doer). Nothing is saved until you confirm the preview.</div>
-      <div class="tu-controls">
-        <button type="button" class="btn-secondary" id="tuTemplate">Download template</button>
-        <input type="file" id="tuFile" accept=".csv,.txt,text/csv">
+  const overlay = document.createElement('div')
+  overlay.className = 'tu-overlay'
+  overlay.innerHTML = `
+    <div class="tu-modal" role="dialog" aria-modal="true" aria-label="Upload tasks">
+      <div class="tu-mhead"><b>Upload tasks</b><button type="button" class="tu-x" aria-label="Close">&times;</button></div>
+      <div class="tu-mbody">
+        <div class="tu-steps">
+          <div class="tu-step"><span class="n">1</span><p>Get the template, fill it in Excel or Sheets, save as CSV.</p><button type="button" class="tu-btn" data-tu="template">Download template</button></div>
+          <div class="tu-step"><span class="n">2</span><p>Choose your CSV file. You will see a preview before anything is saved.</p><input type="file" accept=".csv,.txt,text/csv" data-tu="file"></div>
+        </div>
+        <div class="tu-cols">Columns: ref, package (Plan, Execute, Test, Deploy, Reflect), owner (Lead, Doer, Both; blank = Doer), task, after (refs that must finish first, e.g. 2,5).</div>
+        <div data-tu="preview"></div>
       </div>
-      <div id="tuPreview"></div>
+      <div class="tu-foot"><button type="button" class="tu-btn" data-tu="cancel">Close</button><button type="button" class="tu-go" data-tu="go" hidden></button></div>
     </div>`
+  document.body.appendChild(overlay)
 
-  const preview = box.querySelector('#tuPreview')
+  const q = k => overlay.querySelector(`[data-tu="${k}"]`)
   let parsed = null
 
-  box.querySelector('#tuTemplate').onclick = downloadTemplate
+  const close = () => { overlay.classList.remove('open'); reset() }
+  const reset = () => { parsed = null; q('file').value = ''; q('preview').innerHTML = ''; q('go').hidden = true }
 
-  box.querySelector('#tuFile').onchange = async e => {
+  overlay.querySelector('.tu-x').onclick = close
+  q('cancel').onclick = close
+  overlay.addEventListener('click', e => { if (e.target === overlay) close() })
+  q('template').onclick = downloadTemplate
+
+  q('file').onchange = async e => {
     const file = e.target.files && e.target.files[0]
     if (!file) return
-    const text = await file.text()
-    parsed = parseTasks(text, getGig(), getTasks())
+    parsed = parseTasks(await file.text(), getGig(), getTasks())
     renderPreview()
   }
 
   function renderPreview() {
-    if (!parsed || !parsed.rows.length) {
-      preview.innerHTML = '<div class="tu-sum bad">No rows found in that file.</div>'; return
-    }
+    const go = q('go'), box = q('preview')
+    if (!parsed.rows.length) { box.innerHTML = '<div class="tu-sum bad">No rows found in that file.</div>'; go.hidden = true; return }
     const { rows, newCount, skipCount, errorCount } = parsed
-    const sumClass = errorCount ? 'bad' : 'ok'
     const sum = errorCount
       ? `${errorCount} row${errorCount !== 1 ? 's' : ''} with problems. Fix the file and choose it again.`
       : `${newCount} new task${newCount !== 1 ? 's' : ''} ready` + (skipCount ? `, ${skipCount} already on the gig (skipped)` : '')
 
-    const body = rows.map(r => {
-      const status = r.errors.length
-        ? r.errors.map(m => `<div class="tu-msg e">${esc(m)}</div>`).join('')
-        : r.skip ? '<div class="tu-msg">already on the gig, skipped</div>'
-        : r.notes.map(m => `<div class="tu-msg">${esc(m)}</div>`).join('') || '<div class="tu-msg">ok</div>'
-      return `<tr class="${r.errors.length ? 'err' : r.skip ? 'skip' : ''}">
-        <td>${esc(r.ref)}</td><td>${esc(r.pkg)}</td><td>${esc(r.owner)}</td>
-        <td>${esc(r.title)}</td><td>${esc(r.afterRefs.join(', '))}</td><td>${status}</td></tr>`
-    }).join('')
-
-    preview.innerHTML = `
-      <div class="tu-sum ${sumClass}">${esc(sum)}</div>
+    box.innerHTML = `
+      <div class="tu-sum ${errorCount ? 'bad' : 'ok'}">${esc(sum)}</div>
       <div class="tu-scroll"><table class="tu-tbl">
         <thead><tr><th>Ref</th><th>Package</th><th>Owner</th><th>Task</th><th>After</th><th>Check</th></tr></thead>
-        <tbody>${body}</tbody></table></div>
-      <button type="button" class="btn-primary tu-go" id="tuGo" ${errorCount || !newCount ? 'disabled' : ''}>Add ${newCount} task${newCount !== 1 ? 's' : ''} →</button>`
+        <tbody>${rows.map(r => {
+          const status = r.errors.length ? r.errors.map(m => `<div class="tu-msg e">${esc(m)}</div>`).join('')
+            : r.skip ? '<div class="tu-msg">already on the gig, skipped</div>'
+            : r.notes.map(m => `<div class="tu-msg">${esc(m)}</div>`).join('') || '<div class="tu-msg">ok</div>'
+          return `<tr class="${r.errors.length ? 'err' : r.skip ? 'skip' : ''}"><td>${esc(r.ref)}</td><td>${esc(r.pkg)}</td><td>${esc(r.owner)}</td><td>${esc(r.title)}</td><td>${esc(r.afterRefs.join(', '))}</td><td>${status}</td></tr>`
+        }).join('')}</tbody></table></div>`
 
-    const go = preview.querySelector('#tuGo')
-    if (go) go.onclick = async () => {
+    go.hidden = false
+    go.disabled = !!errorCount || !newCount
+    go.textContent = `Add ${newCount} task${newCount !== 1 ? 's' : ''}`
+    go.onclick = async () => {
       go.disabled = true; go.textContent = 'Saving…'
       const { error } = await saveParsed(db, parsed, getGig(), getTasks(), userId)
-      if (error) {
-        showToast('Upload failed: ' + error.message, 'err')
-        go.disabled = false; go.textContent = `Add ${newCount} tasks →`
-        return
-      }
+      if (error) { showToast('Upload failed: ' + error.message, 'err'); go.disabled = false; go.textContent = `Add ${newCount} tasks`; return }
       showToast(`Added ${newCount} task${newCount !== 1 ? 's' : ''}`, 'ok')
-      preview.innerHTML = ''; parsed = null
-      box.querySelector('#tuFile').value = ''
+      close()
       if (onDone) await onDone()
     }
   }
+
+  return { open: () => { reset(); overlay.classList.add('open') } }
 }

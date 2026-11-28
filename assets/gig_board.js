@@ -15,6 +15,7 @@ import { db } from './vtm_db.js'
 import { fetchGigById, fetchTasksByGig, fetchUsersByIds,
          createTask, updateTask, toggleTaskDone, deleteTask, esc } from './vtm_api.js'
 import { canManageTask, canToggleTask } from './gig_tasks.js'
+import { initTaskUpload } from './task_upload.js'
 
 // ── SESSION ───────────────────────────────────────────────────────────────
 
@@ -36,6 +37,7 @@ let tasks = []
 let names = { lead: 'Lead', doer: 'Doer' }
 let openEdit = null        // task_id whose edit panel is open
 let override = false       // "allow out of order"
+let uploader = null        // set for the gig's Lead and admins
 
 const $top = document.getElementById('gbTop')
 const $board = document.getElementById('board')
@@ -107,6 +109,15 @@ async function init() {
   }
 
   if (!(await loadTasks())) return
+
+  if (session.role === 'admin' || gig.pacer_id === session.user_id) {
+    uploader = initTaskUpload({
+      db, userId: session.user_id,
+      getGig: () => gig, getTasks: () => tasks,
+      onDone: async () => { await loadTasks(); render() },
+    })
+  }
+
   render()
   setInterval(refresh, POLL_MS)
 }
@@ -142,6 +153,7 @@ function render() {
     <div class="gb-tools">
       <a class="gb-back" href="create_gig.html?gig_id=${gigId}">&larr; Back to the gig</a>
       <span class="gb-check ${check.ok ? 'ok' : 'gap'}" title="Information only. Nothing is locked.">${esc(check.msg)}</span>
+      ${uploader ? '<button type="button" class="tu-open" id="gbUpload">Upload tasks</button>' : ''}
       <label class="gb-opt"><input type="checkbox" id="gbOverride" ${override ? 'checked' : ''}> Allow ticking out of order</label>
     </div>`
 
@@ -150,6 +162,8 @@ function render() {
 
   $board.innerHTML = `<div class="gb-cols">${cols.map(([k, label]) => columnHTML(k, label)).join('')}</div>`
   document.getElementById('gbOverride').onchange = e => { override = e.target.checked; render() }
+  const up = document.getElementById('gbUpload')
+  if (up) up.onclick = () => uploader.open()
 }
 
 function columnHTML(key, label) {

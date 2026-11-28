@@ -39,9 +39,12 @@
  *   Option C "Compact Register Strip" checklist. Default assignee on
  *   creation is always the gig's Doer. Permission rules and row markup
  *   live in gig_tasks.js.
+ *
+ * TASK BOARD LINK (edit mode only): an "Open task board" button in the
+ *   Tasks card opens gig_board.html?gig_id=... — the board is meant for
+ *   Major gigs; on a Minor gig it explains that and links back here.
  */
 
-import { initTaskUpload } from './task_upload.js'
 import { db }                          from './vtm_db.js'
 import { fetchProjects,
          fetchCategoriesByProject,
@@ -365,11 +368,13 @@ async function loadGigForEdit(gigId) {
   // Tasks need a real gig_id to attach to — only ever shown in edit mode
   document.getElementById('tasksCard').style.display = 'block'
   await loadGigTasks(gigId, data.pacer_id, data.rover_id)
-if (role !== 'rover') initTaskUpload({
-  db, box: document.getElementById('taskUploadBox'), userId: myUserId,
-  getGig: () => currentGigCtx, getTasks: () => currentGigTasks,
-  onDone: () => loadGigTasks(gigId, data.pacer_id, data.rover_id)
-})
+
+  // Task board launch button (the board itself explains if the gig is Minor)
+  const boardLink = document.getElementById('boardLink')
+  if (boardLink) {
+    boardLink.href = `gig_board.html?gig_id=${gigId}`
+    boardLink.style.display = 'inline-block'
+  }
 }
 
 // ── TASKS ─────────────────────────────────────────────────────────────────

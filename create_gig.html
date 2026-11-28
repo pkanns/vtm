@@ -288,6 +288,7 @@
   <div class="form-card" id="tasksCard" style="display:none; border-top-color:var(--green);">
     <div class="form-title" style="font-size:1.4rem;">Tasks</div>
     <div class="form-subtitle">Checklist for this gig — add, assign, and track completion</div>
+    <a href="#" id="boardLink" style="display:none; margin:0 0 18px; padding:9px 18px; background:var(--black); color:var(--white); text-decoration:none; font:500 11px var(--font-mono); letter-spacing:.08em; text-transform:uppercase;">Open task board &rarr;</a>
     <div class="gtask-strip" id="taskListBody"><div class="gtask-empty">Loading…</div></div>
     <div class="gtask-extract-row">
       <button type="button" class="btn-secondary" onclick="extractTasksFromDescription()">↓ Extract Tasks from Description</button>
@@ -296,7 +297,6 @@
     <div class="gtask-add-row">
       <input type="text" id="newTaskTitle" placeholder="Add a task…" onkeydown="if(event.key==='Enter') addGigTask()">
       <button type="button" class="btn-secondary" onclick="addGigTask()">+ Add</button>
-    <div id="taskUploadBox"></div>
     </div>
   </div>
 </main>
